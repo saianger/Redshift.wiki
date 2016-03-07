@@ -1,33 +1,31 @@
 
-# list distribution key and sort keys
+## list distribution key and sort keys
 select tablename,"column", type, encoding, distkey, sortkey, "notnull" 
 from pg_table_def
 where schemaname = 'xxcad';
 
-# change search path
+## change search path
 alter user awsanom set search_path to xxcad;
-select schemaname, tablename,"column", type, encoding, distkey, sortkey, "notnull" 
-from pg_table_def
-where  schemaname = 'xxcad';
 
+## examine search path
 show search_path
+
+## examine table information
 select * from  SVV_TABLE_INFO 
 
+## check etl load errors
 select * from stl_load_errors order by starttime desc
 
+## check running process
+select * from stv_recents where status='Running';
 
-select * 
-from stv_recents
-where status='Running';
-
+## cancel a process
 cancel 19237;
 
+## check vacuum progress
 select * from SVV_VACUUM_PROGRESS limit 10
 
-
-select * from xxlq.mm_standard limit 100
-
-select sum(mbytes) from (
+## check table sizes
 select trim(pgdb.datname) as Database,
     trim(a.name) as Table, ((b.mbytes/part.total::decimal)*100)::decimal(5,2) as pct_of_total, b.mbytes, b.unsorted_mbytes
     from stv_tbl_perm a
@@ -38,40 +36,29 @@ select trim(pgdb.datname) as Database,
       from stv_partitions where part_begin=0 ) as part on 1=1
     where a.slice=0
     order by 3 desc, db_id, name
-)
 
-
-select * from xxlq.mm_aws_log
-where runid = 233
-order by msgts
-
-
-select * from xxlq.mm_vw_publishers_standard_log_count limit 100
+## UDF function
 grant usage on LANGUAGE plpythonu to anompublic
-
 drop function search_pattern ()
 CREATE OR REPLACE FUNCTION search_pattern () RETURNS varchar(256) IMMUTABLE as $$
                   return 'NonBrand|Brand|Generic|GDN' 
 $$ LANGUAGE plpythonu;
 
 
-
+## check group and user info
 select * from pg_group;
-
 select * from pg_user
 
+## typical creating user process
 create group read_only_group;
-
 create user testuser1 password 'Testuser1'
 in group read_only_group;
 grant all on schema xxlq to group read_only_group;
-
 GRANT SELECT ON TABLE xxlq.mm_ppg_ip TO testuser1;
-
 grant usage on schema xxlq to testuser1
-
 GRANT select ON TABLE xxlq.mm_vw_impression_log_tab TO  testuser1
 
+## bulk creating grant statement
 SELECT 'GRANT SELECT ON TABLE '||schemaname||'.'||tablename||' TO GROUP select_group;' grant_sql
 FROM pg_tables 
  WHERE schemaname IN ('xxcad')
@@ -81,16 +68,9 @@ FROM pg_tables
  WHERE schemaname IN ('xxcad')
  
 
-GRANT SELECT ON TABLE xxcad.gdbm_bids TO analytics
-
+## check ddt text
 select xid, starttime, sequence, text
 from stl_ddltext where text like '%CREATE%' order by xid desc, sequence;
-
-
-
-
-select xid, starttime, sequence, substring(text,1,40) as text
-from stl_ddltext where text  order by xid desc, sequence;
 
 
 
