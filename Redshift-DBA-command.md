@@ -7,10 +7,10 @@ where schemaname = 'xxcad';
 ## change search path
 alter user awsanom set search_path to xxcad;
 
-## examine search path
+## check search path
 show search_path
 
-## examine table information
+## check table information
 select * from  SVV_TABLE_INFO 
 
 ## check etl load errors
